@@ -42,7 +42,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
         return container
     }()
 
-    //func reportError(class_type: CFTypeRef, context: String, usrMsg:String, error: String? = nil, tellUsers:Bool = true) {
     func reportError(class_type: CFTypeRef, context: String, error: String? = nil, informUsers:Bool = true) {
         let detailedMsg = "ERROR class:\(class_type) ctx:[\(context)] err:[\(error ?? "nil")]"
         //os_log("ERROR err:[%s] usrMsg:[%s]", log: Log.App, type: .error, "\(error ?? "nil")", "\(usrMsg)", "tell users:", tellUsers)

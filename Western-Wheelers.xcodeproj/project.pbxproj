@@ -1438,10 +1438,10 @@
 		7B88AA26288F5EF600F5FEF9 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7B88AB4B288F5EF700F5FEF9 /* Pods-Western-Wheelers */,
-				7B88AB4D288F5EF700F5FEF9 /* Pods-Western-Wheelers-Western-WheelersUITests */,
-				7B88AB4F288F5EF700F5FEF9 /* Pods-Western-WheelersTests */,
-				7B88AB51288F5EF700F5FEF9 /* SwiftSoup */,
+				7B88AB4B288F5EF700F5FEF9 /* Pods_Western_Wheelers.framework */,
+				7B88AB4D288F5EF700F5FEF9 /* Pods_Western_Wheelers_Western_WheelersUITests.framework */,
+				7B88AB4F288F5EF700F5FEF9 /* Pods_Western_WheelersTests.framework */,
+				7B88AB51288F5EF700F5FEF9 /* SwiftSoup.framework */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -2060,34 +2060,30 @@
 /* End PBXProject section */
 
 /* Begin PBXReferenceProxy section */
-		7B88AB4B288F5EF700F5FEF9 /* Pods-Western-Wheelers */ = {
+		7B88AB4B288F5EF700F5FEF9 /* Pods_Western_Wheelers.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "Pods-Western-Wheelers";
 			path = Pods_Western_Wheelers.framework;
 			remoteRef = 7B88AB4A288F5EF700F5FEF9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		7B88AB4D288F5EF700F5FEF9 /* Pods-Western-Wheelers-Western-WheelersUITests */ = {
+		7B88AB4D288F5EF700F5FEF9 /* Pods_Western_Wheelers_Western_WheelersUITests.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "Pods-Western-Wheelers-Western-WheelersUITests";
 			path = Pods_Western_Wheelers_Western_WheelersUITests.framework;
 			remoteRef = 7B88AB4C288F5EF700F5FEF9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		7B88AB4F288F5EF700F5FEF9 /* Pods-Western-WheelersTests */ = {
+		7B88AB4F288F5EF700F5FEF9 /* Pods_Western_WheelersTests.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = "Pods-Western-WheelersTests";
 			path = Pods_Western_WheelersTests.framework;
 			remoteRef = 7B88AB4E288F5EF700F5FEF9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		7B88AB51288F5EF700F5FEF9 /* SwiftSoup */ = {
+		7B88AB51288F5EF700F5FEF9 /* SwiftSoup.framework */ = {
 			isa = PBXReferenceProxy;
 			fileType = wrapper.framework;
-			name = SwiftSoup;
 			path = SwiftSoup.framework;
 			remoteRef = 7B88AB50288F5EF700F5FEF9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
@@ -2446,12 +2442,12 @@
 				DEVELOPMENT_TEAM = 2B6A6N9QBQ;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Western-Wheelers/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dmurphy.westernwheelers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -2472,12 +2468,12 @@
 				DEVELOPMENT_TEAM = 2B6A6N9QBQ;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Western-Wheelers/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dmurphy.westernwheelers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

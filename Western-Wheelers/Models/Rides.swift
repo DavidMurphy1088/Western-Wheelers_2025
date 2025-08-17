@@ -4,10 +4,11 @@ import SwiftUI
 import os.log
 
 class Rides : ObservableObject {
-    private static var inst: Rides? = nil
+    public static var inst: Rides? = nil
     
     //published data for views
     @Published var rides:[Ride] = []
+    var rideList:[Ride] = []
     @Published var publishedTotalRides: Int? = nil
     @Published var lastLoadDate:Date?
     @Published var rideListLoadsCount = 0
@@ -33,6 +34,9 @@ class Rides : ObservableObject {
     var rideWithGPSlinkMap = [String: String]()
     var pagesLoaded = 0
     
+    var apiPageFetchSkip = 0
+    var apiAllPagesLoaded = false
+    
     static func instance() -> Rides {
         if Rides.inst == nil {
             Rides.inst = Rides()
@@ -52,10 +56,25 @@ class Rides : ObservableObject {
         }
     }
     
+    func loadRides() {
+        //cannot know whether rides or weather will load first
+        self.notifiedWeatherLoaded = weatherLoader.weatherDaysLoaded.sink(receiveValue: { value in
+            self.buildWeatherData()
+            self.weatherLoaded = true
+            if self.ridesLoaded {
+                self.applyWeather(rideList: self.rides)
+                self.ridesListSubject.send(self.rides)
+            }
+        })
+        weatherLoaded = false
+        ridesLoaded = false
+        self.apiPageFetchSkip = 0
+        self.rideList = []
+        WAApi.instance().loadRides()
+        weatherLoader.load()
+    }
+    
     func setRideList(rideList: [Ride]) {
-        if self.weatherLoaded {
-            self.applyWeather(rideList: rideList)
-        }
         ridesLoaded = true
         DispatchQueue.main.async {
             Rides.inst?.rides = rideList
@@ -65,7 +84,6 @@ class Rides : ObservableObject {
             self.ridesListSubject.send(rideList)
         }
         pagesLoaded = 0
-        print("Start loading pages for RWGPS, rides count:", rideList.count)
         loadRideWithGps(rides: rideList, index: 0)
     }
     
@@ -150,23 +168,6 @@ class Rides : ObservableObject {
         }
     }
 
-    func loadRides() {
-        //cannot know whether rides or weather will load first
-        self.notifiedWeatherLoaded = weatherLoader.weatherDaysLoaded.sink(receiveValue: { value in
-            self.buildWeatherData()
-            self.weatherLoaded = true
-            if self.ridesLoaded {
-                self.applyWeather(rideList: self.rides)
-                self.ridesListSubject.send(self.rides)
-            }
-        })
-        
-        weatherLoaded = false
-        ridesLoaded = false
-        WAApi.instance().loadRides()
-        weatherLoader.load()
-    }
-        
     // apply weather date for the ride's day if we have weather details
     func applyWeather(rideList:[Ride]) {
         var weather_dates = Array(weatherDayData.keys)

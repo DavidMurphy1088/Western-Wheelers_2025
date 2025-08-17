@@ -24,6 +24,7 @@ struct QuizView: View {
     @State var correctHistory : [Bool] = []
     @State var ansCount = 0
     @State var msgColor: Color = Color.black
+    @State var showPicker = false
     
     init() {
         // runs once when app loads, not multiple times each time quiz view appears
@@ -148,7 +149,34 @@ struct QuizView: View {
                     ZStack {
                         //self.image_quiz!.resizable().aspectRatio(contentMode: .fit)
                         self.imageQuiz!.resizable()
-                        if !self.asking {
+                        if self.asking {
+                            if self.imgNum() != nil {
+                                VStack {
+                                    Picker(
+                                        selection: $pickSelection,
+                                        label: HStack {
+                                            Text(quizModel.imageRecords[imgNum()!].answerOptions[pickSelection])
+                                                .foregroundColor(.white)         // force white text
+                                            Image(systemName: "chevron.down")   // dropdown arrow
+                                                .foregroundColor(.white)
+                                        }
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 6)
+                                            .background(Color.red)                  // solid red background
+                                            .cornerRadius(8)
+                                    ) {
+                                        ForEach(0 ..< quizModel.imageRecords[imgNum()!].answerOptions.count, id: \.self) { index in
+                                            Text(quizModel.imageRecords[imgNum()!].answerOptions[index])
+                                                .tag(index)
+                                        }
+                                    }
+                                    .pickerStyle(MenuPickerStyle())             // important: menu style, not wheel
+                                }
+                                .background(Color.white)
+                                .cornerRadius(8)
+                            }
+                        }
+                        else {
                             if self.answerCorrect {
                                 Image(systemName: "checkmark.circle").resizable().frame(width:140.0, height: 140.0).foregroundColor(.green)
                             }
@@ -156,49 +184,12 @@ struct QuizView: View {
                                 Image(systemName: "xmark.octagon").resizable().frame(width:70.0, height: 70.0).foregroundColor(.red)
                             }
                         }
-                        //https://developer.apple.com/documentation/swiftui/picker
-                        if self.imgNum() != nil {
-                            Picker(selection: $pickSelection, label: Text("")) {
-                                ForEach(0 ..< self.quizModel.imageRecords[self.imgNum()!].answerOptions.count) { index in
-                                    Text(self.quizModel.imageRecords[self.imgNum()!].answerOptions[index]).tag(index)
-                                    //.foregroundColor(.white)
-                                    .foregroundColor(Color(red: 1.0, green: 1.0, blue: 1.0))
-                                    //.font(.headline)
-                                    //.font(.largeTitle)
-                                    //.font(.system(size:CGFloat(self.optionFontSize), weight: .bold, design: .default))
-                                    //.frame(minWidth: 0, maxWidth: 400, minHeight: 400, maxHeight: 400)
-                                    //.background(Color.black)
-                                    //.padding(.vertical, 100.0)
-                                    //.fixedSize()
-                                    //.frame()
-                                    if self.compact {
-                                        Spacer()
-                                    }
-                                }
-                            }
-                            .id(self.imgNum()) //Dont remove - required to make picker refresh for each new image
-                            .labelsHidden()
-                            //.frame(height: 180)
-                            //.clipped()
-                            .fixedSize()
-                                .fixedSize(horizontal: true, vertical: true)
-                                .frame(height: 90)
-                                .frame(width: 50, height: 200, alignment: .center)
-                                //.pickerStyle(SegmentedPickerStyle())
-                                //.scaledToFit()
-                                //.scaleEffect(CGSize(width: 1.5, height: 1.5))
-                                //.lineSpacing(.greatestFiniteMagnitude)
-                                //.scaledToFit()
-                                //.scaledToFill()
-                                //.lineSpacing(10.0 as! CGFloat)
-                                //.pickerStyle(SegmentedPickerStyle()) // horizontal row of options, but descriptions truncated, other styles not in iOS
-                        }
                     }
                     self.ans_button
                 }
-                
             }
-        }.onAppear() {
+        }
+        .onAppear() {
             //occurs every time view appears
             if !self.loaded {
                 self.quizModel.initModel(inView: true)

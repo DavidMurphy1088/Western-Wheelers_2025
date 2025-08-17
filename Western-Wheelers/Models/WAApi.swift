@@ -31,7 +31,6 @@ class WAApi : ObservableObject {
         //self.WAUser = "davidm@benetech.org"
         //self.WAUser = "sample@member.wa"
         let pwd = Util.apiKey(key: "WA_pwd")
-
         self.WAPwd = pwd+pwd+pwd
     }
     
@@ -54,7 +53,8 @@ class WAApi : ObservableObject {
     func loadRides () {
         self.errMsg = nil
         let url = "https://oauth.wildapricot.org/auth/token"
-        apiCall(path: url, withToken: false, usrMsg: "Loading Rides", completion: parseAccessToken, apiType: ApiType.LoadRides, tellUsers: true)
+        apiCall(path: url, withToken: false, usrMsg: "Loading Rides", completion: parseAccessToken,
+                apiType: ApiType.LoadRides, tellUsers: true)
     }
 
     func authenticateUserFromWASite (user: String, pwd: String) {
@@ -72,50 +72,39 @@ class WAApi : ObservableObject {
                 self.token = tk
             }
             if let perms = data["Permissions"] as? [[String: Any]] {
-                //for perm in perms {
-                    let id = perms[0]["AccountId"] as! NSNumber
-                    //let id = 123
-                    var url = ""
-                    if apiType == ApiType.LoadRides {
-                        //url = "https://api.wildapricot.org/publicview/v1/accounts/\(id)/events"
-                        // https://gethelp.wildapricot.com/en/articles/484
-                        // https://gethelp.wildapricot.com/en/articles/180
-                        // client id and client secret - https://davidpmurphy24414.wildapricot.org/admin/settings/integration/authorized-applications/
-                        
-                        //2020-Oct-28 WA finally acknowledged this is broken -
-                        //A past date returns only future events. A future date shows all events after that date
-                        
-                        //A past date returns only future evetns. A future date shows all events after that date
-                        //2020-Nov WA emailed saying this filter should now work
-                        //2021-01-24 The date filter is still broken. Different filter dates appear to drop records that should be present.
+                let id = perms[0]["AccountId"] as! NSNumber
+                //let id = 123
+                var url = ""
+                            
+                if apiType == ApiType.LoadRides {
+                    //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
+                    //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
+                    //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
+                    //WW admins not to list ride series that span and end of year.
 
-                        //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
-                        //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
-                        //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
-                        //WW admins not to list ride series than span and end of year.
+                    url = "https://api.wildapricot.org/v2/accounts/\(id)/events"
+                    
+                    //The date must be Jan 01 of the current year.
+                    //The date filter causes rides in a series to be filtered by the start of their ride series date, not the ride data
+                    let formatter = DateFormatter()
+                    let startDate = Calendar.current.date(byAdding: .day, value: 0, to: Date())!
+                    formatter.dateFormat = "yyyy-01-01"
 
-                        url = "https://api.wildapricot.org/v2/accounts/\(id)/events"
-                        let formatter = DateFormatter()
-                        
-                        //let startDate = Calendar.current.date(byAdding: .day, value: -2, to: Date())!
-                        //The date must be Jan 01 of the current year.
-                        //The date filter causes rides in a series to be filtered by the start of their ride series date, not the rride data
-                        //formatter.dateFormat = "yyyy-MM-dd"
-                        let startDate = Calendar.current.date(byAdding: .day, value: 0, to: Date())!
-                        formatter.dateFormat = "yyyy-01-01"
-
-                        let startDateStr = formatter.string(from: startDate)
-                        print("API Filter date", startDateStr)
-                        url = url + "?%24filter=StartDate%20gt%20\(startDateStr)"
-
-                        apiCall(path: url, withToken: true, usrMsg: usrMsg, completion: parseRides, apiType: apiType, tellUsers: tellUsers)
-                    }
-                    if apiType == ApiType.AuthenticateUser {
-                        url = "https://api.wildapricot.org/publicview/v1/accounts/\(id)/contacts/me"
-                        apiCall(path: url, withToken: true, usrMsg: usrMsg, completion: parseUser, apiType: apiType, tellUsers: tellUsers)
-                    }
+                    let startDateStr = formatter.string(from: startDate)
+                    print("API Filter date", startDateStr)
+                    url = url + "?%24filter=StartDate%20gt%20\(startDateStr)"
+                    ///17Aug2025 Wild Apricot requires paged fetches of lists
+                    let maxPageSize = 100 ///WA imposed max page size
+                    url = url + "&%24top=\(maxPageSize)&%24skip=\(Rides.instance().apiPageFetchSkip)"
+                    apiCall(path: url, withToken: true, usrMsg: usrMsg,
+                            completion: parseRides,
+                            apiType: apiType, tellUsers: tellUsers)
                 }
-            //}
+                if apiType == ApiType.AuthenticateUser {
+                    url = "https://api.wildapricot.org/publicview/v1/accounts/\(id)/contacts/me"
+                    apiCall(path: url, withToken: true, usrMsg: usrMsg, completion: parseUser, apiType: apiType, tellUsers: tellUsers)
+                }
+            }
         }
     }
     
@@ -148,23 +137,22 @@ class WAApi : ObservableObject {
     
     func parseRides(jsonData: Any, raw: Data, apiType: ApiType, usrMsg:String, tellUsers:Bool) {
         var rideList = [Ride]()
+        var eventCount = 0
         
         if let events = try! JSONSerialization.jsonObject(with: raw, options: []) as? [String: Any] {
-
             //dict with one entry for 'events'
             for (_, val) in events {
+                
                 let rides = val as! NSArray
                 for rideData in rides {
                     let rideDict = rideData as! NSDictionary
                     if let accessLevel = rideDict["AccessLevel"] {
                         let accessLevel = accessLevel as! String
                         if accessLevel != "Public" {
-                            let rideName = rideDict["Name"]
-                            //print("=====AL ", accessLevel, rideName ?? "None")
                             continue
                         }
                     }
-
+                    eventCount += 1
                     let ride = Ride()
                     ride.titleFull = ""
                     //some rides have an array of sessions. Each must be listed separately in the app
@@ -222,7 +210,7 @@ class WAApi : ObservableObject {
                 }
             }
         }
-        print ("==>Rides count from API:", rideList.count)
+        print ("==>Rides count from API:", eventCount, " with sessions added", rideList.count)
 
         //debug api results ...
         if false {
@@ -246,12 +234,19 @@ class WAApi : ObservableObject {
                 filteredRides.append(ride)
             }
         }
-
-        let sortedRides = filteredRides.sorted(by: {
+        if eventCount > 0 {
+            Rides.instance().rideList.append(contentsOf: filteredRides)
+            Rides.instance().apiPageFetchSkip += eventCount
+            loadRides()
+            return
+        }
+        
+        let sortedRides = Rides.instance().rideList.sorted(by: {
             $0.dateTime < $1.dateTime
         })
-
-        print ("Ride count after filter:", sortedRides.count, ", First event[", sortedRides[0].dateTime, "], Last event[", sortedRides[sortedRides.count-1].dateTime,"]")
+        if sortedRides.count > 0 {
+            print ("Ride count after filter:", sortedRides.count, ", First event[", sortedRides[0].dateTime, "], Last event[", sortedRides[sortedRides.count-1].dateTime,"]")
+        }
         Rides.instance().setRideList(rideList: sortedRides)
     }
 
@@ -285,7 +280,9 @@ class WAApi : ObservableObject {
         }
     }
 
-    func apiCall(path: String, withToken:Bool, usrMsg:String, completion: @escaping (Any, Data, ApiType, String, Bool) -> (), apiType: ApiType, tellUsers:Bool) {
+    func apiCall(path: String, withToken:Bool, usrMsg:String,
+                 completion: @escaping (Any, Data, ApiType, String, Bool) -> (),
+                 apiType: ApiType, tellUsers:Bool) {
         let url = URL(string: path)
         var request = URLRequest(url: url!)
 

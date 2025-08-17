@@ -52,7 +52,6 @@ class UserModel : ObservableObject {
 //            user.info = "my info"
 //            user.remoteAdd(completion: {id in pxrint (id)})
 //        }
-        print("= Load all users, warmup", warmup)
         queryStartTime = Date()
         
         //must use cursor since max records is ~100 on Cloudkit
