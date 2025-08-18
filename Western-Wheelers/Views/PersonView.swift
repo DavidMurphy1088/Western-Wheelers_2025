@@ -72,14 +72,12 @@ struct PersonView: View {
                                 .frame(width: geometry.size.width * 0.95)
                         }
                         
-                        //if self.textLen(text: self.userForView?.info) > 0 {
-                            ScrollView{
-                                Text(self.userForView!.info ?? "")
-                                    .padding(.horizontal)
-                            }
-                            .frame(height: self.textHeight(geoHeight: geometry.size.height, textLen: self.textLen(text: self.userForView?.info),
-                                                           imgExists: self.userForView!.picture != nil))
-                        //}
+                        ScrollView{
+                            Text(self.userForView!.info ?? "")
+                                .padding(.horizontal)
+                        }
+                        .frame(height: self.textHeight(geoHeight: geometry.size.height, textLen: self.textLen(text: self.userForView?.info),
+                                                       imgExists: self.userForView!.picture != nil))
                     }
                     else {
                         ActivityIndicator(title: "")

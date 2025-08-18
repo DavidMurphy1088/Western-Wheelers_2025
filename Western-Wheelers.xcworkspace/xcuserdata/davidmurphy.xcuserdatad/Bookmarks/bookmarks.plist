@@ -12,13 +12,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>53</string>
+					<string>52</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>52</string>
+					<string>51</string>
 					<key>Timestamp</key>
-					<string>777106065.818542</string>
+					<string>777202607.822355</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -57,13 +57,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>138</string>
+					<string>137</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>137</string>
+					<string>136</string>
 					<key>Timestamp</key>
-					<string>777111153.9111741</string>
+					<string>777202607.822374</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -102,13 +102,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>79</string>
-					<key>StartingColumnNumber</key>
-					<string>16</string>
-					<key>StartingLineNumber</key>
 					<string>78</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>77</string>
 					<key>Timestamp</key>
-					<string>777111149.223405</string>
+					<string>777202607.822382</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -124,12 +124,12 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>if apiType == ApiType.LoadRides {
+				<string>                if apiType == ApiType.LoadRides {
 </string>
 				<key>leading</key>
 				<string>                var url = ""
                             
-                </string>
+</string>
 				<key>trailing</key>
 				<string>                    //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
                     //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2

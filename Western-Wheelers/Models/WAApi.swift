@@ -3,7 +3,6 @@ import Foundation
 import os.log
 
 // Wild Apricot user
-
 class WAApi : ObservableObject {
     @Published var errMsg: String! = nil
 

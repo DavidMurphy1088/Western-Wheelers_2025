@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 
+
 struct RiderStatisticsView: View {
     @ObservedObject var statsModel = RidersStats.instance
     
