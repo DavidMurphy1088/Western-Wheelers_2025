@@ -179,7 +179,7 @@ struct PeopleListView: View {
                 VStack {
                     if self.profileListModel.profileList == nil  {
                         VStack {
-                            ActivityIndicator().frame(width: 50, height: 50)
+                            ActivityIndicator(title: "Loading members")
                         }.foregroundColor(Color.blue)
                     }
                     else {

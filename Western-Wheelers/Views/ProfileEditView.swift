@@ -369,7 +369,7 @@ struct ProfileEditView: View {
                 if self.queryRunning {
                     VStack {
                         Text("\(UserModel.userModel.currentUser!.nameFirst!) \(UserModel.userModel.currentUser!.nameLast!)")
-                        ActivityIndicator().frame(width: 50, height: 50).foregroundColor(Color.blue)
+                        ActivityIndicator(title: "").foregroundColor(Color.blue)
                     }
                 }
                 else {

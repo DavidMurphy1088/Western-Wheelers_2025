@@ -82,7 +82,7 @@ struct PersonView: View {
                         //}
                     }
                     else {
-                        ActivityIndicator().frame(width: 50, height: 50)
+                        ActivityIndicator(title: "")
                         .foregroundColor(Color.blue)
                     }
                 }

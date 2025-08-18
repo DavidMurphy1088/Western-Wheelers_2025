@@ -15,7 +15,7 @@ struct RiderStatisticsView: View {
         VStack {
             if statsModel.published_total_stats == 0 {
                 VStack {
-                    ActivityIndicator().frame(width: 50, height: 50)
+                    ActivityIndicator(title: "Loading Rider Stats")
                 }.foregroundColor(Color.blue)
             }
             else {
@@ -73,7 +73,7 @@ struct RiderStatisticsView: View {
                     
                         if RidersStats.instance.published_total_stats == nil {
                             VStack {
-                                ActivityIndicator().frame(width: 50, height: 50)
+                                ActivityIndicator(title: "Loading Rider Stats")
                             }.foregroundColor(Color.blue)
                         }
                         else {

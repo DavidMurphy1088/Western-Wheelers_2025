@@ -30,8 +30,8 @@ class WAApi : ObservableObject {
         self.WAUser = Util.apiKey(key: "WA_username")
         //self.WAUser = "davidm@benetech.org"
         //self.WAUser = "sample@member.wa"
-        let pwd = Util.apiKey(key: "WA_pwd")
-        self.WAPwd = pwd+pwd+pwd
+        self.WAPwd = Util.apiKey(key: "WA_pwd")
+        //self.WAPwd = pwd+pwd+pwd
     }
     
     static func hexToStr(hex:String) -> String {

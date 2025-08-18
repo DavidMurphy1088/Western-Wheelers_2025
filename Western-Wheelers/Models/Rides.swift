@@ -57,6 +57,7 @@ class Rides : ObservableObject {
     }
     
     func loadRides() {
+        ///17Aug2025 Paged fetches https://gethelp.wildapricot.com/en/articles/2911-preparing-your-api-integrations-for-pagination?utm_medium=email&_hsenc=p2ANqtz--7SEzc6CVLWOhl7w7RCjZCESvHxnKMr0fz1Ryn-9YZwr1kYmu7oc4MSJC73joxo9Efk-NvjQMOBE16vHDm2Q0SF45TJA&_hsmi=367805664&utm_content=367805664&utm_source=hs_email
         //cannot know whether rides or weather will load first
         self.notifiedWeatherLoaded = weatherLoader.weatherDaysLoaded.sink(receiveValue: { value in
             self.buildWeatherData()

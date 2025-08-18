@@ -52,7 +52,7 @@ struct ContentView: View {
         ZStack {
             if ridesModel.publishedTotalRides == nil {
                 VStack {
-                    ActivityIndicator().frame(width: 50, height: 50)
+                    ActivityIndicator(title: "Loading Club Rides")
                 }.foregroundColor(Color.blue)
             }
             else {

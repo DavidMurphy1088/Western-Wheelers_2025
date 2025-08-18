@@ -136,7 +136,7 @@ struct QuizView: View {
             else {
                 if self.imageQuiz == nil {
                     VStack {
-                        ActivityIndicator().frame(width: 50, height: 50)
+                        ActivityIndicator(title: "Loading Quiz")
                     }.foregroundColor(Color.blue)
                     Text("Loaded images: \(self.quizModel.indexLoaded)")
                 }
