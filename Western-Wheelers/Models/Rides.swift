@@ -36,6 +36,7 @@ class Rides : ObservableObject {
     
     var apiPageFetchSkip = 0
     var apiAllPagesLoaded = false
+    var apiAccountId:NSNumber?
     
     static func instance() -> Rides {
         if Rides.inst == nil {
@@ -54,6 +55,29 @@ class Rides : ObservableObject {
                 sleep(UInt32(waitTimeSeconds)) //dont remove sleep
             }
         }
+    }
+    func getLoadRidesURL() -> String {
+        //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
+        //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
+        //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
+        //WW admins not to list ride series that span and end of year.
+        guard let id = self.apiAccountId else {
+            return ""
+        }
+        var url = "https://api.wildapricot.org/v2/accounts/\(id)/events"
+
+        //The date must be Jan 01 of the current year.
+        //The date filter causes rides in a series to be filtered by the start of their ride series date, not the ride data
+        let formatter = DateFormatter()
+        let startDate = Calendar.current.date(byAdding: .day, value: 0, to: Date())!
+        formatter.dateFormat = "yyyy-01-01"
+
+        let startDateStr = formatter.string(from: startDate)
+        url = url + "?%24filter=StartDate%20gt%20\(startDateStr)"
+        ///17Aug2025 Wild Apricot requires paged fetches of lists
+        let maxPageSize = 100 ///WA imposed max page size
+        url = url + "&%24top=\(maxPageSize)&%24skip=\(Rides.instance().apiPageFetchSkip)"
+        return url
     }
     
     func loadRides() {

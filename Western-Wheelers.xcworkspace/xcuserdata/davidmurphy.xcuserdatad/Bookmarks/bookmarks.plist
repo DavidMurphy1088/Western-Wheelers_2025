@@ -12,13 +12,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>52</string>
+					<string>393</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>51</string>
+					<string>392</string>
 					<key>Timestamp</key>
-					<string>777202607.822355</string>
+					<string>777289194.1985739</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -34,16 +34,16 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>    func loadRides () {
+				<string>//    func loadRides() {
 </string>
 				<key>leading</key>
-				<string>    }
-    
+				<string>//    }
+//    
 </string>
 				<key>trailing</key>
-				<string>        self.errMsg = nil
-        let url = "https://oauth.wildapricot.org/auth/token"
-        apiCall(path: url, withToken: false, usrMsg: "Loading Rides", completion: parseAccessToken,
+				<string>//        self.errMsg = nil
+//        let url = "https://oauth.wildapricot.org/auth/token"
+//        apiCall(path: url, withAuthToken: false, usrMsg: "Loading Rides", completion: parseAccessToken,
 </string>
 			</dict>
 			<key>type</key>
@@ -57,13 +57,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>137</string>
+					<string>419</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>136</string>
+					<string>418</string>
 					<key>Timestamp</key>
-					<string>777202607.822374</string>
+					<string>777289194.198549</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -79,61 +79,16 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>    func parseRides(jsonData: Any, raw: Data, apiType: ApiType, usrMsg:String, tellUsers:Bool) {
+				<string>//                if apiType == ApiType.LoadRides {
 </string>
 				<key>leading</key>
-				<string>    }
-    
+				<string>//                var url = ""
+//                            
 </string>
 				<key>trailing</key>
-				<string>        var rideList = [Ride]()
-        var eventCount = 0
-        
-</string>
-			</dict>
-			<key>type</key>
-			<string>bookmark</string>
-		</dict>
-		<dict>
-			<key>destination</key>
-			<dict>
-				<key>location-parameters</key>
-				<dict>
-					<key>EndingColumnNumber</key>
-					<string>0</string>
-					<key>EndingLineNumber</key>
-					<string>78</string>
-					<key>StartingColumnNumber</key>
-					<string>0</string>
-					<key>StartingLineNumber</key>
-					<string>77</string>
-					<key>Timestamp</key>
-					<string>777202607.822382</string>
-				</dict>
-				<key>rebasable-url</key>
-				<dict>
-					<key>base</key>
-					<string>workspace</string>
-					<key>payload</key>
-					<dict>
-						<key>relative-path</key>
-						<string>Western-Wheelers-main/Western-Wheelers/Models/WAApi.swift</string>
-					</dict>
-				</dict>
-			</dict>
-			<key>text-context</key>
-			<dict>
-				<key>focused</key>
-				<string>                if apiType == ApiType.LoadRides {
-</string>
-				<key>leading</key>
-				<string>                var url = ""
-                            
-</string>
-				<key>trailing</key>
-				<string>                    //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
-                    //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
-                    //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
+				<string>//                    //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
+//                    //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
+//                    //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
 </string>
 			</dict>
 			<key>type</key>
