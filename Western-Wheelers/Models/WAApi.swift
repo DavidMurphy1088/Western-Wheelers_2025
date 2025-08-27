@@ -137,6 +137,7 @@ class WAApi : ObservableObject {
                 
                 let rides = val as! NSArray
                 for rideData in rides {
+                    eventCount += 1
                     let rideDict = rideData as! NSDictionary
                     if let accessLevel = rideDict["AccessLevel"] {
                         let accessLevel = accessLevel as! String
@@ -144,7 +145,6 @@ class WAApi : ObservableObject {
                             continue
                         }
                     }
-                    eventCount += 1
                     let ride = Ride()
                     ride.titleFull = ""
                     //some rides have an array of sessions. Each must be listed separately in the app
@@ -223,7 +223,7 @@ class WAApi : ObservableObject {
                 filteredRides.append(ride)
             }
         }
-        print ("==>Rides count from API:", eventCount, " ridestotal", Rides.instance().rideList.count)
+        print("==== Page events retrieved",eventCount, "Bumping skip from value:", Rides.instance().apiPageFetchSkip)
         if eventCount > 0 {
             Rides.instance().rideList.append(contentsOf: filteredRides)
             Rides.instance().apiPageFetchSkip += eventCount
@@ -232,7 +232,7 @@ class WAApi : ObservableObject {
                     apiType: ApiType.LoadRides, tellUsers: true)
             return
         }
-        
+        print ("======== Total Rides count from API:", Rides.instance().rideList.count)
         let sortedRides = Rides.instance().rideList.sorted(by: {
             $0.dateTime < $1.dateTime
         })

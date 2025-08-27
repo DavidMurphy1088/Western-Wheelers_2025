@@ -68,6 +68,7 @@ class Rides : ObservableObject {
 
         //The date must be Jan 01 of the current year.
         //The date filter causes rides in a series to be filtered by the start of their ride series date, not the ride data
+        //Aug 2025 Wild Apricot changed the API so data must be gathered in pages. Hence the skip parameter.
         let formatter = DateFormatter()
         let startDate = Calendar.current.date(byAdding: .day, value: 0, to: Date())!
         formatter.dateFormat = "yyyy-01-01"
