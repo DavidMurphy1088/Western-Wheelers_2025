@@ -5,7 +5,7 @@ import os.log
 
 struct WWSignInView: View {
     @Binding var isPresented: Bool
-    @ObservedObject private var api = WAApi.instance()
+    @ObservedObject private var api = WAApi.instance
     @State private var username = "" //daxvixdp.murphy@sbcglobal.net" //TxODO
     @State private var password = ""
     @State private var failedSigin = false
@@ -15,7 +15,7 @@ struct WWSignInView: View {
         VStack  {
             if self.keyboardHeight == 0 {
 //                Text("To create an app profile you need to to authenticate one-time on the Western Wheelers (Wild Apricot) web site so we know its really you.").font(.footnote).padding().fixedSize(horizontal: false, vertical: true)
-                Text("Please use the email and password you use to sign into the Western Wheelers site as illustrated.").font(.footnote).padding().fixedSize(horizontal: false, vertical: true)
+                Text("A one time only sign-in to Western Wheelers is needed for your profile setup.\n\nPlease use the email and password you use to sign into the Western Wheelers site as illustrated.").font(.body).padding().fixedSize(horizontal: false, vertical: true)
                 Image("Image-example_signin").resizable().frame(width: 180, height: 180)
             }
             Text("Western Wheelers Sign In").font(.title)
@@ -64,7 +64,7 @@ struct WWSignInView: View {
             }
         }
         .actionSheet(isPresented: $failedSigin) {
-            ActionSheet(title: Text("Cannot sign in, \(self.api.errMsg ?? "")"))
+            ActionSheet(title: Text("Cannot sign in with the provided credentials"), message: Text("Error:, \(self.api.errMsg ?? "")"))
         }
         .padding(.bottom, self.keyboardHeight)
         .onReceive(Publishers.keyboardHeight) {

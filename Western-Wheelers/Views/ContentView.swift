@@ -2,7 +2,11 @@ import SwiftUI
 import Combine
 
 struct ContentView: View {
-    @ObservedObject var ridesModel = Rides.instance()
+    
+    //@ObservedObject publishedState = RidesPublishedState.instance
+    //The issue occurs because @ObservedObject doesn't guarantee view identity stability. When the observed object changes, SwiftUI may recreate the view hierarchy, dismissing any presented navigation.
+   
+    var ridesModel = RidesModel.instance
     @ObservedObject var app = Util.app()
     @State private var errShowing = false
     @State var searchActive = false
@@ -12,13 +16,14 @@ struct ContentView: View {
         ridesModel.startLoader()
     }
 
-    var contents: some View {
+    var ContentsView: some View {
         TabView {
-
             RideLevelsView(searchActive: searchActive).tabItem { VStack {
                 Text("Rides")
                 Image("tab-icon-bike")
-            }}//.padding().tag(1)
+            }}
+            ///Try to keep ContentView from redrawing RideLevelsView when ContentViews state changes
+            .id("RideLevelsView")
             
 //            SignedInView().tabItem { VStack {
 //                Text("SignIn")
@@ -49,25 +54,16 @@ struct ContentView: View {
     }
 
     var body: some View {
-        ZStack {
-            if ridesModel.publishedTotalRides == nil {
-                VStack {
-                    ActivityIndicator(title: "Loading Club Rides")
-                }.foregroundColor(Color.blue)
-            }
-            else {
-                if ridesModel.publishedTotalRides ?? -1 >= 0 {
-                    contents
-                }
-                else {
-                    VStack {
-                        Text("Sorry, cannot load any rides.")
-                        Text("Maybe you have no internet connection?")
-                        Image(systemName: "wifi.exclamationmark").resizable().frame(width:60.0, height: 60.0)
-                    }
-                }
-            }
-        }
+            ContentsView
+
+//                else {
+//                    VStack {
+//                        Text("Sorry, cannot load any rides.")
+//                        Text("Maybe you have no internet connection?")
+//                        Image(systemName: "wifi.exclamationmark").resizable().frame(width:60.0, height: 60.0)
+//                    }
+//                }
+//            }
         .onReceive(app.$userMessage) {msg in
             if msg != nil {
                 self.errShowing = true
@@ -79,10 +75,14 @@ struct ContentView: View {
                 self.errShowing.toggle()
             }) {
                 VStack {
-                    Text("An unexpected error occured").font(.headline)
-                    Text("Please restart the app and/or check your internet connection").font(Font .footnote).foregroundColor(Color .black)
+                    if let userMessage = Util.app().userMessage {
+                        Text("\(userMessage)").font(Font .footnote).foregroundColor(Color .blue).fontWeight(.bold)
+                    }
+                    else {
+                        Text("An unexpected error occured").font(.headline)
+                        Text("Please restart the app and/or check your internet connection").font(Font .footnote).foregroundColor(Color .black)
+                    }
                     Text("")
-                    Text("\(Util.app().userMessage ?? "")").font(Font .footnote).foregroundColor(Color .black)
                     Text("OK")
                 }
             }

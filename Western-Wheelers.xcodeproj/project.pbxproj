@@ -40,7 +40,7 @@
 		7BF39068252AC8E0001CD41E /* api_keys.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7BF39054252AC8E0001CD41E /* api_keys.txt */; };
 		7BF3906A252AC8E0001CD41E /* StatsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF39056252AC8E0001CD41E /* StatsLoader.swift */; };
 		7BF3906B252AC8E0001CD41E /* RidersTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF39057252AC8E0001CD41E /* RidersTracker.swift */; };
-		7BF3906C252AC8E0001CD41E /* Rides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF39058252AC8E0001CD41E /* Rides.swift */; };
+		7BF3906C252AC8E0001CD41E /* RidesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF39058252AC8E0001CD41E /* RidesModel.swift */; };
 		7BF3906E252AC8E0001CD41E /* WAApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF3905A252AC8E0001CD41E /* WAApi.swift */; };
 		7BF3906F252AC8E0001CD41E /* LeaderStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF3905B252AC8E0001CD41E /* LeaderStats.swift */; };
 		7BF39070252AC8E0001CD41E /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF3905C252AC8E0001CD41E /* ImageLoader.swift */; };
@@ -697,7 +697,7 @@
 		7BF39054252AC8E0001CD41E /* api_keys.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = api_keys.txt; sourceTree = "<group>"; };
 		7BF39056252AC8E0001CD41E /* StatsLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatsLoader.swift; sourceTree = "<group>"; };
 		7BF39057252AC8E0001CD41E /* RidersTracker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RidersTracker.swift; sourceTree = "<group>"; };
-		7BF39058252AC8E0001CD41E /* Rides.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Rides.swift; sourceTree = "<group>"; };
+		7BF39058252AC8E0001CD41E /* RidesModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RidesModel.swift; sourceTree = "<group>"; };
 		7BF3905A252AC8E0001CD41E /* WAApi.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WAApi.swift; sourceTree = "<group>"; };
 		7BF3905B252AC8E0001CD41E /* LeaderStats.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LeaderStats.swift; sourceTree = "<group>"; };
 		7BF3905C252AC8E0001CD41E /* ImageLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
@@ -1905,16 +1905,16 @@
 			isa = PBXGroup;
 			children = (
 				7BF39054252AC8E0001CD41E /* api_keys.txt */,
-				7BF3905C252AC8E0001CD41E /* ImageLoader.swift */,
 				7BF3905B252AC8E0001CD41E /* LeaderStats.swift */,
 				7BF39051252AC8E0001CD41E /* LeaderStatsLoader.swift */,
 				7BF3905D252AC8E0001CD41E /* Log.swift */,
+				7BF3905C252AC8E0001CD41E /* ImageLoader.swift */,
 				7BF39061252AC8E0001CD41E /* QuizModel.swift */,
 				7BF3905F252AC8E0001CD41E /* Ride.swift */,
 				7BF39050252AC8E0001CD41E /* RideLevel.swift */,
 				7BF39052252AC8E0001CD41E /* RidersStats.swift */,
 				7BF39057252AC8E0001CD41E /* RidersTracker.swift */,
-				7BF39058252AC8E0001CD41E /* Rides.swift */,
+				7BF39058252AC8E0001CD41E /* RidesModel.swift */,
 				7BF39060252AC8E0001CD41E /* RidesLoader.swift */,
 				7BF39056252AC8E0001CD41E /* StatsLoader.swift */,
 				7BF39062252AC8E0001CD41E /* User.swift */,
@@ -2240,7 +2240,7 @@
 				7B3E34FF2751B39D00A7B8E2 /* SignedInView.swift in Sources */,
 				7BF39088252AC90F001CD41E /* MultiLineTextView.swift in Sources */,
 				7BF39070252AC8E0001CD41E /* ImageLoader.swift in Sources */,
-				7BF3906C252AC8E0001CD41E /* Rides.swift in Sources */,
+				7BF3906C252AC8E0001CD41E /* RidesModel.swift in Sources */,
 				7BD1B36D252ACA6F003FBA2E /* RideSetView.swift in Sources */,
 				7BF39071252AC8E0001CD41E /* Log.swift in Sources */,
 				7BF39086252AC90F001CD41E /* LeaderStatisticsView.swift in Sources */,
@@ -2438,7 +2438,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Western-Wheelers/Western-Wheelers.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"Western-Wheelers/Preview Content\"";
 				DEVELOPMENT_TEAM = 2B6A6N9QBQ;
 				ENABLE_PREVIEWS = YES;
@@ -2448,7 +2448,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dmurphy.westernwheelers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2466,7 +2466,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Western-Wheelers/Western-Wheelers.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"Western-Wheelers/Preview Content\"";
 				DEVELOPMENT_TEAM = 2B6A6N9QBQ;
 				ENABLE_PREVIEWS = YES;
@@ -2476,7 +2476,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dmurphy.westernwheelers;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

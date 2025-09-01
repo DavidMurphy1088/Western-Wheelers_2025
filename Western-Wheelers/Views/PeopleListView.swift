@@ -126,7 +126,7 @@ struct PeopleListView: View {
     @State var onMyRide = false
     
     func rideTitle(eventId: String) -> String { 
-        for ride in Rides.instance().rides {
+        for ride in RidesModel.instance.publishedRides {
             if ride.eventId == eventId {
                 return ride.titleWithoutLevels() ?? ""
             }
@@ -147,6 +147,27 @@ struct PeopleListView: View {
         }
         return user.joinedRideSessionId
     }
+    
+    var profileButtonText: some View {
+        HStack {
+            Image(systemName: "face.smiling")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .foregroundColor(.yellow)
+                
+            Text("Set My Wheelers Profile")
+                .font(.headline)
+                .foregroundColor(.white)
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.blue)
+                .shadow(radius: 4)
+        )
+    }
+    
     var body: some View {
         // users not signed with Apple ID can read the Cloudkit List, i.e. no need to be signed in
         let searchBinding = Binding<String>(get: {
@@ -211,7 +232,6 @@ struct PeopleListView: View {
                         
                         //sometimes the email search results come after the list results and so the current user show blank in the list - this attempts to fix that
                         List(self.profileListModel.profileList!, id: \.id) { user in
-                        //ForEach(self.profileListModel.profileList!) { user in
                             if let recId = user.recordId {
                                 NavigationLink(destination: PersonView(recordId: recId)) {
                                     Text("\(user.nameFirst ?? "") \(user.nameLast ?? "")")
@@ -219,42 +239,37 @@ struct PeopleListView: View {
                             }
                         }
 
-                        HStack {
+                        ZStack {
                             if UserModel.userModel.currentUser == nil {
-                                //Spacer()
                                 NavigationLink(destination: WWSignInView(isPresented: $showWWSiginIn), isActive: $showWWSiginIn) {
-                                    Text("WW SignIn")
+                                    profileButtonText
                                 }
                             }
-
-                            NavigationLink(destination: ProfileEditView(isPresented: $showProfile, onRideFilterOn: $onMyRide), isActive: $showProfile) {
-                                Text("My Profile")
+                            else {
+                                NavigationLink(
+                                    destination:
+                                        ProfileEditView(
+                                            isPresented: $showProfile,
+                                            onRideFilterOn: $onMyRide
+                                        )
+                                ) {
+                                    profileButtonText
+                                }
+                                .padding()
                             }
-                            .padding()
-                            .disabled(userModel.currentUser == nil)
-                            
-//                            NavigationLink(destination: RideJoinView(
-//                                            onRideFilterOn: $onMyRide,
-//                                            joinedEvent: UserModel.userModel.currentUser?.joinedRideEventId,
-//                                            joinedSession: self.sessionId(user: UserModel.userModel.currentUser),
-//                                            joinedRideLevel: UserModel.userModel.currentUser?.joinedRideLevel),
-//                                            isActive: $showJoinRide) {
-//                                
-//                                Text("Join/Leave Ride")
-//                            }
-//                            .padding()
-//                            //only enabled if user has profile
-//                            .disabled(!self.userHasProfile())
-
-                            Button(action: {
-                                if !CloudKitManager.manager.canReadData() {
+                            HStack {
+                                Spacer()
+                                Button(action: {
+                                    if !CloudKitManager.manager.canReadData() {
                                         self.iCloudAlertShow = true
+                                    }
+                                    else {
+                                        self.infoShow = true
+                                    }
+                                }) {
+                                    Image(systemName: "info.circle.fill").resizable().frame(width:30.0, height: 30.0)
                                 }
-                                else {
-                                    self.infoShow = true
-                                }
-                            }) {
-                                Image(systemName: "info.circle.fill").resizable().frame(width:30.0, height: 30.0)
+                                .padding()
                             }
                         }
                         .actionSheet(isPresented: self.$infoShow) {

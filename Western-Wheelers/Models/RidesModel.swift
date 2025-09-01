@@ -3,24 +3,21 @@ import Combine
 import SwiftUI
 import os.log
 
-class RidesModel : ObservableObject {
+class RidesModel: ObservableObject {
     public static let instance: RidesModel = RidesModel()
     
-    //published data for views
-    @Published var rides:[Ride] = []
-    @Published var userMessage:String?
+    //@Published var listRefreshedCount = 0
     
-    var rideList:[Ride] = []
-    @Published var publishedTotalRides: Int? = nil
-    @Published var lastLoadDate:Date?
-    @Published var rideListLoadsCount = 0
+    var lastLoadDate:Date? = nil
+    //let ridesPublishedState = RidesPublishedState.instance
+    let appPublishedState = AppsPublishedState.instance
+    
+    @Published var publishedRides:[Ride] = []
+    var pagedRidesList:[Ride] = []
     
     //subject for subscribers
-    public let ridesListSubject = PassthroughSubject<[Ride]?, Never>()
-    //public let weatherLoadedSubject = PassthroughSubject<Bool, Never>()
+    //public let ridesListSubject = PassthroughSubject<[Ride]?, Never>()
 
-    let ridesLoader = RidesLoader()
-    //let weatherLoader = WeatherAPI()
     let statsLoader = StatsLoader()
 
     var notifiedRidesLoaded:AnyCancellable? = nil
@@ -31,7 +28,7 @@ class RidesModel : ObservableObject {
     //var weatherDayData = [Date: WeatherAPI.DayWeather]()
     //var weatherDayData = [Date: Forecast]()
     //var weatherLoaded = false
-    var ridesLoaded = false
+    //var ridesLoaded = false
     
     //map of ride events to ride with GPS link. All ride sessions from the same ride event have the same gps link
     var rideWithGPSlinkMap = [String: String]()
@@ -41,15 +38,17 @@ class RidesModel : ObservableObject {
     var apiAllPagesLoaded = false
     var ridesLoadStartTime:Date = Date()
     let apiPageSize = 100
+    var webPagesReadforGPSLink = 0
+    var loadedRidesFromLocal = false
     
     func startLoader() {
         let serialQueue = DispatchQueue(label: "ride.loader")
         serialQueue.async { [self] in
             let waitTimeMinutes = 30
-            let waitTimeSeconds = waitTimeMinutes * 60
+            //let waitTimeSeconds = waitTimeMinutes * 60
             //while true {
                 //Rides.inst!.
-                loadRides()
+        loadRides()
                 //sleep(UInt32(waitTimeSeconds)) //dont remove sleep
             //}
         }
@@ -69,27 +68,31 @@ class RidesModel : ObservableObject {
 //        })
         //weatherLoaded = false
 
-        ridesLoaded = false
         self.apiPageFetchSkip = 0
-        self.rideList = []
+        webPagesReadforGPSLink = 0
+        self.pagedRidesList = []
+        self.loadedRidesFromLocal = false
         if let localSavedRides = self.loadFromLocal() {
-            setAppsRideList(rideList: localSavedRides)
+            self.loadedRidesFromLocal = true
+            for ride in localSavedRides {
+                ride.dataSource = "local"
+            }
+            setAppsRideList("From local", rideList: localSavedRides, fromLocal: true)
         }
         let api = WAApi.instance
-        self.setUserMessage("Authenticating...")
+        appPublishedState.setUserMessage("Authenticating...", userMsg: !self.loadedRidesFromLocal)
         self.ridesLoadStartTime = Date()
         
         api.apiGetPerms("LoadRides") {
-            self.setUserMessage("Loading Rides...")
+            self.appPublishedState.setUserMessage(self.loadedRidesFromLocal ? "Updating Ride List" : "Loading Rides", userMsg: !self.loadedRidesFromLocal)
             let url = self.getLoadRidesURL()
             api.apiCall("LoadRides", url: url, completion: {jsonData, rawData in
                 self.parseRides(jsonData: jsonData, raw: rawData)
             })
         }
-        //api.apiCallWithPerms(apiType: .LoadRides, url: "", completion: parseRides)
     }
     
-    func setAppsRideList(rideList:[Ride]) {
+    func setAppsRideList(_ ctx:String, rideList:[Ride], fromLocal:Bool) {
         var activeRides:[Ride] = []
         for ride in rideList {
             if ride.activeStatus() != Ride.ActiveStatus.Past {//} && ride.activeStatus() != Ride.ActiveStatus.RecentlyClosed {
@@ -102,24 +105,31 @@ class RidesModel : ObservableObject {
         })
         
         let diffSeconds = Date().timeIntervalSince(self.ridesLoadStartTime)
-        var msg = "Loaded ride list, count:\(dateSortedRides.count) in secs:\(String(format: "%.2f", diffSeconds))"
+        var msg = "Loaded ride list, ctx:\(ctx), count:\(dateSortedRides.count) in secs:\(String(format: "%.2f", diffSeconds))"
         msg += "\tfirstRideDate: \(dateSortedRides[0].dateTime) "
         msg += "\tlastRideDate: \(dateSortedRides[dateSortedRides.count-1].dateTime)"
         Util.app().log(self, msg)
         
-        ridesLoaded = true
+        self.publishedRides = dateSortedRides
+
         DispatchQueue.main.async { [self] in
-            rides = dateSortedRides
-            publishedTotalRides = dateSortedRides.count
-            lastLoadDate = Date()
-            rideListLoadsCount += 1
-            self.ridesListSubject.send(rideList)
-            updateRideWithRideWithGpsService(rides: rides, index: 0)
+            updateRidesWithRideWithGpsService(rides: self.publishedRides, index: 0)
+            DispatchQueue.main.async {
+//                if fromLocal {
+//                    self.publishedState.publishedTotalRides = dateSortedRides.count
+//                }
+                //self.publishedState.listRefreshedCount += 1
+                //state.lastLoadDate = Date()
+            }
+            //self.lastLoadDate = Date()
         }
-        
-        self.setUserMessage(nil)
+//        DispatchQueue.main.async {
+//            self.publishedState.setUserMessage(nil)
+//            self.publishedState.listRefreshedCount += 1
+//        }
         self.saveToLocal(rides: rideList)
         rideWithGPSpagesLoaded = 0
+        self.appPublishedState.setUserMessage(nil, userMsg: !self.loadedRidesFromLocal)
     }
     
     func getLoadRidesURL() -> String {
@@ -157,7 +167,7 @@ class RidesModel : ObservableObject {
         var rideList = [Ride]()
         var eventCount = 0
         let loadedCount = RidesModel.instance.apiPageFetchSkip
-        RidesModel.instance.setUserMessage("Loaded \(String(loadedCount)) Rides...")
+        //RidesModel.instance.setUserMessage("Loaded \(String(loadedCount)) Rides...")
         if let events = try! JSONSerialization.jsonObject(with: raw, options: []) as? [String: Any] {
             //dict with one entry for 'events'
             for (_, val) in events {
@@ -171,7 +181,8 @@ class RidesModel : ObservableObject {
                             continue
                         }
                     }
-                    let ride = Ride()
+                    let ride = Ride(src: "network")
+                    
                     ride.titleFull = ""
                     //some rides have an array of sessions. Each must be listed separately in the app
                     var sessions:[Ride] = []
@@ -197,7 +208,7 @@ class RidesModel : ObservableObject {
                         if key == "Sessions" {
                             let eventSessions = value as! NSArray
                             for sess in eventSessions {
-                                let sessRide = Ride()
+                                let sessRide = Ride(src: "network session")
                                 let sessionAttributes = sess as! NSDictionary
                                 for (sAttr, sValue) in sessionAttributes {
                                     let skey = sAttr as! String
@@ -229,37 +240,18 @@ class RidesModel : ObservableObject {
                 }
             }
         }
-        //debug api results ...
-//        if false {
-//            var index = 0
-//            let delta = 200
-//            let sortedRides = rideList.sorted(by: {
-//                $0.dateTime < $1.dateTime
-//            })
-//            for ride in sortedRides {
-//                if index < delta  || index > sortedRides.count-delta {
-//                    print (index, ride.dateTime, "url", ride.rideUrl())
-//                }
-//                index += 1
-//            }
-//        }
-        
-        //print ("======== Event Count:", eventCount)
+
         if eventCount == self.apiPageSize {
-            RidesModel.instance.rideList.append(contentsOf: rideList)
+            RidesModel.instance.pagedRidesList.append(contentsOf: rideList)
             RidesModel.instance.apiPageFetchSkip += eventCount
             let url = RidesModel.instance.getLoadRidesURL()
+            if !loadedRidesFromLocal {
+                self.appPublishedState.setUserMessage("Loaded \(RidesModel.instance.pagedRidesList.count) Rides", userMsg: !self.loadedRidesFromLocal)
+            }
             WAApi.instance.apiCall("LoadRides(nextpage)", url: url, completion: parseRides)
         }
         else {
-            setAppsRideList(rideList: RidesModel.instance.rideList)
-        }
-    }
-
-    func setUserMessage(_ msg: String?) {
-        //return
-        DispatchQueue.main.async {
-            self.userMessage = msg
+            setAppsRideList("from network via API", rideList: RidesModel.instance.pagedRidesList, fromLocal: false)
         }
     }
         
@@ -275,7 +267,7 @@ class RidesModel : ObservableObject {
         return loadNext
     }
     
-    func updateRideWithRideWithGpsService(rides:[Ride], index: Int) {
+    func updateRidesWithRideWithGpsService(rides:[Ride], index: Int) {
         ///Update the ride object with the Ride With GPS link if the ride page contains that link
         guard index < rides.count else {
             return
@@ -286,13 +278,13 @@ class RidesModel : ObservableObject {
             ///Set all ride sessions with the same GPS link
             ride.rideWithGpsLink = self.rideWithGPSlinkMap[ride.eventId]
             if index < rides.count - 1 {
-                self.updateRideWithRideWithGpsService(rides: rides, index: index+1)
+                self.updateRidesWithRideWithGpsService(rides: rides, index: index+1)
             }
             return
         }
         guard let url = URL(string: ride.rideUrl()) else {
             if index < rides.count - 1 {
-                self.updateRideWithRideWithGpsService(rides: rides, index: index+1)
+                self.updateRidesWithRideWithGpsService(rides: rides, index: index+1)
             }
             return
         }
@@ -303,9 +295,10 @@ class RidesModel : ObservableObject {
             rideWithGPSpagesLoaded += 1
             DispatchQueue.global(qos: .background).async {
                 URLSession.shared.dataTask(with: ridePageRequest) { data, response, error in
-                    ///Look for the Ride With GPS Link in the ride page
+                    ///Look for the Ride With GPS Link in the WW ride page
                     self.rideWithGPSlinkMap[ride.eventId] = nil
                     if error==nil && data != nil {
+                        self.webPagesReadforGPSLink += 1
                         let linkSearch = "https://ridewithgps.com/routes"
                         let ridePage = String(decoding: data!, as: UTF8.self)
                         if ridePage.contains(linkSearch) {
@@ -321,9 +314,9 @@ class RidesModel : ObservableObject {
                                         }
                                         let link = "\(linkSearch)/\(id)"
                                         ride.rideWithGpsLink = link
-                                        DispatchQueue.main.async {
-                                            self.ridesListSubject.send(self.rides)
-                                        }
+//                                        DispatchQueue.main.async {
+//                                            self.ridesListSubject.send(self.rides)
+//                                        }
                                         self.rideWithGPSlinkMap[ride.eventId] = link
                                     }
                                 }
@@ -331,10 +324,10 @@ class RidesModel : ObservableObject {
                         }
                     }
                     if index < rides.count - 1 {
-                        self.updateRideWithRideWithGpsService(rides: rides, index: index+1)
+                        self.updateRidesWithRideWithGpsService(rides: rides, index: index+1)
                     }
                     else {
-                        Util.app().log(self,"Completed setting ride GPS's")
+                        Util.app().log(self,"Completed setting ride GPS's, read \(self.webPagesReadforGPSLink) WW HTML pages")
                     }
                 }
                 .resume()
@@ -342,10 +335,10 @@ class RidesModel : ObservableObject {
         }
         else {
             if index < rides.count - 1 {
-                self.updateRideWithRideWithGpsService(rides: rides, index: index+1)
+                self.updateRidesWithRideWithGpsService(rides: rides, index: index+1)
             }
             else {
-                Util.app().log(self,"Completed setting ride GPS's")
+                Util.app().log(self,"Completed setting ride GPS's, read \(self.webPagesReadforGPSLink) WW HTML pages")
             }
         }
     }

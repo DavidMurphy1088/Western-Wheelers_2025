@@ -81,9 +81,8 @@ class UserModel : ObservableObject {
         if warmup {
             queryOperation.queryCompletionBlock = { (cursor : CKQueryOperation.Cursor?, error : Error?) -> Void in
                 let tm = Date().timeIntervalSince1970 - self.queryStartTime!.timeIntervalSince1970
-                print("= Load all users, warmup complete. secs:", tm)
+                Util.app().log(self, "Load all users, warmup complete. secs:\(tm)")
             }
-
         } else {
             queryOperation.completionBlock = {
                 self.notifyAllLoaded(loaded: listAll)
@@ -92,7 +91,6 @@ class UserModel : ObservableObject {
                 // Continue if there are no errors
                 guard error == nil else {
                     Util.app().reportError(class_type: type(of: self!), context: "Cannot load users", error: error?.localizedDescription ?? "")
-                    //completion(error)
                     return
                 }
                 // Invoke completion if there is no cursor
@@ -177,7 +175,7 @@ class UserModel : ObservableObject {
                     if let eventId = user.joinedRideEventId {
                         //check user was on ride that finished
                         var fnd = false
-                        for ride in Rides.instance().rides {
+                        for ride in RidesModel.instance.publishedRides {
                             if ride.eventId == eventId && ride.sessionId == user.joinedRideSessionId {
                                 fnd = true
                                 break

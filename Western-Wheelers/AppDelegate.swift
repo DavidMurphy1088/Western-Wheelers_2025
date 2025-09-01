@@ -11,6 +11,36 @@ import FBSDKCoreKit
 import UIKit
 import FBSDKCoreKit
 
+class AppsPublishedState : ObservableObject {
+    public static let instance = AppsPublishedState()
+    @Published var userMessage:String? //Top of screens
+    @Published var infoMessage:String? //limited to the info popup
+
+    func setUserMessage(_ msg: String?, userMsg: Bool) {
+        DispatchQueue.main.async {
+            if let msg = msg {
+                if userMsg {
+                    self.userMessage = msg
+                }
+                else {
+                    self.infoMessage = msg
+                }
+            }
+            else {
+                self.infoMessage = nil
+                self.userMessage = nil
+            }
+        }
+    }
+    
+//    @Published var rideSetsLoadedCount = 0
+//    func setAppsLoadedCount(_ cnt:Int) {
+//        DispatchQueue.main.async {
+//            self.rideSetsLoadedCount = cnt
+//        }
+//    }
+}
+
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
     
@@ -46,12 +76,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
         let detailedMsg = "ERROR class:\(class_type) ctx:[\(context)] err:[\(error ?? "nil")]"
         //os_log("ERROR err:[%s] usrMsg:[%s]", log: Log.App, type: .error, "\(error ?? "nil")", "\(usrMsg)", "tell users:", tellUsers)
         os_log("ERROR err:[%s] usrMsg:[%s]", log: Log.App, type: .error, "\(error ?? "nil")", "\(context)")
-        print("===================ERROR", detailedMsg)
+        print("🔴 ===================ERROR", detailedMsg)
         if informUsers {
             DispatchQueue.main.async {
                 self.userMessage = "\(context)\n\n\(error ?? "")"
             }
         }
+    }
+    
+    func log(_ class_type: CFTypeRef, _ msg: String) {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss"  // "14:30:45" (24-hour)
+        let timeString = formatter.string(from: Date())
+        print("➡️ \(timeString)", "class:\(class_type)", msg)
     }
     
     func clearError() {
@@ -60,7 +97,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
             self.userMessage = nil
         }
     }
-
     // ================================ Notifcations =================================
     // One of the main differences between Local notification and a Push notification is that local notifications are created, scheduled and are sent from a user iOS device. Push notifications are created and are sent from a remote server.
     // http://www.appsdeveloperblog.com/local-user-notifications-with-unusernotificationcenter/
@@ -100,7 +136,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
                 case .available:
                     self.cloudKitStatus = ""
                 case .noAccount:
-                    self.cloudKitStatus = "\nYou need to be signed in on your phone with your Apple ID\n"
+                    self.cloudKitStatus = "\nYou need to be first signed in with your Apple ID.\n\nUse the Settings app to sign in.\n"
                 case .couldNotDetermine:
                     self.cloudKitStatus = "Could not determine"
                 case .restricted:

@@ -3,7 +3,7 @@ import SwiftUI
 import SwiftSoup
 import os.log
 
-class Ride : Identifiable, Equatable, ObservableObject  {
+class Ride : Identifiable, Equatable, Codable  { //Observable
     //static let MAX_RIDE_DURATION_HOURS = 12.0 // (12.0 * 60.0 * 60.0) // hours after which ride is considered ended, 7 hrs
     static let EARLIEST_JOIN_HOURS = 24.0 //  number of hours before ride start when a rider can join
     static let DAYS_HILIGHTED_AS_NEARBY = 24.0 //  number of hours before ride start when a rider can join
@@ -12,10 +12,12 @@ class Ride : Identifiable, Equatable, ObservableObject  {
     //Can't be optional. Loaded from the WA API. For events 'series' the Wild Apricot id is the same for each instance of the event.
     //So for event uniqueness with event series instances, the rideID is the 'event ID' + the instance number. e.g. event = 12345, instance 15 the id is 12345-15
     //For a ride not in a series the instance number is omitted. e.g. 12345
+    let id = UUID()
     var eventId: String = ""
     var sessionId: Int = 0
-
-    @Published var htmlDetailWasLoaded = false // true => ride details were loaded from the WW site
+    var dataSource = ""
+    
+    //@Published var htmlDetailWasLoaded = false // true => ride details were loaded from the WW site
 
     var dateTime: Date = Date()          // ride must have date and this date is always GMT. This date is the ride date AND start time
     var timeWasSpecified: Bool = true   // 'time was specified' is set by the ride data back from the API call. Some rides dont have it - e.g. LDT's during COVID
@@ -27,20 +29,29 @@ class Ride : Identifiable, Equatable, ObservableObject  {
     enum ActiveStatus {
         case Past, RecentlyClosed, Active, UpComing, Future
     }
+    enum CodingKeys: String, CodingKey {
+        case eventId, sessionId, dateTime, timeWasSpecified, url, titleFull, weatherDisp, rideWithGpsLink
+    }
+
+    static func == (lhs: Ride, rhs: Ride) -> Bool {
+        lhs.eventId == rhs.eventId && lhs.sessionId == rhs.sessionId
+    }
     
-    init () {
+    init (src:String) {
+        self.dataSource = src
     }
 
     init (from:Ride) {
         self.eventId = from.eventId
         self.sessionId = from.sessionId
-        self.htmlDetailWasLoaded = from.htmlDetailWasLoaded
+        //self.htmlDetailWasLoaded = from.htmlDetailWasLoaded
         self.dateTime = from.dateTime
         self.timeWasSpecified = from.timeWasSpecified
         self.url = from.url
         self.titleFull = from.titleFull
         self.weatherDisp = from.weatherDisp
         self.rideWithGpsLink = from.rideWithGpsLink
+        self.dataSource = from.dataSource
     }
     
     func activeStatus() -> ActiveStatus {
@@ -131,10 +142,6 @@ class Ride : Identifiable, Equatable, ObservableObject  {
     func isEveningRide() -> Bool {
         return startHour() >= 16
     }
-
-    static func == (lhs: Ride, rhs: Ride) -> Bool {
-        return lhs.id == rhs.id
-    }
     
     class HTMLLinkedObject {
         var name = ""
@@ -148,11 +155,11 @@ class Ride : Identifiable, Equatable, ObservableObject  {
         }
     }
         
-    func htmlAnalyse() {
-        DispatchQueue.main.async { // publishing cannot come from background thread
-            self.htmlDetailWasLoaded = true
-        }
-    }
+//    func htmlAnalyse() {
+//        DispatchQueue.main.async { // publishing cannot come from background thread
+//            self.htmlDetailWasLoaded = true
+//        }
+//    }
 
     public func htmlParse() {
         let requestUrl = URL(string: "")
@@ -210,7 +217,7 @@ class Ride : Identifiable, Equatable, ObservableObject  {
                 Util.app().reportError(class_type: type(of: self), context: "No ride HTML data", error: msg)
             }
             
-            self.htmlAnalyse()
+            //self.htmlAnalyse()
         }
         task.resume()
     }

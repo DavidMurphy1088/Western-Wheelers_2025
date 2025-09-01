@@ -24,17 +24,6 @@ class Util {
         }
     }
     
-//    static func ql_date(date: Date?) -> String! {
-//        guard let date = date else {
-//            return nil
-//        }
-//        // graphQL formatted date
-//        let formatter = DateFormatter()
-//        formatter.timeZone = TimeZone(secondsFromGMT: 0) // RSS dates are in UTC
-//        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'"
-//        return formatter.string(from: date)
-//    }
-    
     static func formatDate(date: Date) -> String {
         let formatter = DateFormatter()
         formatter.timeZone = TimeZone(secondsFromGMT: 0) // RSS dates are in UTC
@@ -53,6 +42,4 @@ class Util {
         let day_date_pdt = formatter.string(from: date)
         return  "PDT:\(day_date_pdt)"
     }
-
-
 }

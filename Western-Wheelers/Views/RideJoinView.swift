@@ -177,8 +177,7 @@ struct RideJoinView: View {
         .onAppear() {
             if appearCount == 0 {
                 //this is called EVERY time the view appears, specifically - when returning from selecting an item in the picker
-                //let index = self.joinModel.refresh(rideList: Rides.instance().rides, joinedId: joinedRide, joinedLvl: joinedRideLevel)
-                let index = self.joinModel.refresh(rideList: Rides.instance().rides, joinedEventId: joinedEvent, joinedSessionId: joinedSession, joinedLvl: joinedRideLevel)
+                let index = self.joinModel.refresh(rideList: RidesModel.instance.publishedRides, joinedEventId: joinedEvent, joinedSessionId: joinedSession, joinedLvl: joinedRideLevel)
                 if selectedIndex < 0 {
                     selectedIndex = index
                 }

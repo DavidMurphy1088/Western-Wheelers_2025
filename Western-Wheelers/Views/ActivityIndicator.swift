@@ -1,36 +1,33 @@
 import SwiftUI
-//https://jetrockets.pro/blog/activity-indicator-in-swiftui
+
 struct ActivityIndicator: View {
     let title:String
     @State private var isAnimating: Bool = false
+    @State var spinnerWidth = UIScreen.main.bounds.height * 0.05
+    @State private var isSpinning = false
     
     var body: some View {
-        Text(title)
-        VStack {
-            VStack {
-                GeometryReader { (geometry: GeometryProxy) in
-                    ForEach(0..<5) { index in
-                        Group {
-                            Circle()
-                                .frame(width: geometry.size.width / 5, height: geometry.size.height / 5)
-                                .scaleEffect(!self.isAnimating ? 1 - CGFloat(index) / 5 : 0.2 + CGFloat(index) / 5)
-                                .offset(y: geometry.size.width / 10 - geometry.size.height / 2)
-                        }
-                        //Text("WESTERN WHEELERS")
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .rotationEffect(!self.isAnimating ? .degrees(0) : .degrees(360))
-                        .animation(Animation
-                            .timingCurve(0.5, 0.15 + Double(index) / 5, 0.25, 1, duration: 1.5)
-                            .repeatForever(autoreverses: false))
-                    }
-                }
-                .aspectRatio(1, contentMode: .fit)
-                .onAppear {
-                    self.isAnimating = true
-                }
+        HStack {
+            Circle()
+            .trim(from: 0, to: 0.7)
+            .stroke(Color.blue, lineWidth: 3)
+            .frame(width: 24, height: 24)
+            .rotationEffect(.degrees(isSpinning ? 360 : 0))
+            .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: isSpinning)
+            .onAppear {
+                isSpinning = true
             }
-            .frame(width: 50, height: 50)
+            Text(title)
         }
-        .frame(width: 200, height: 200)
+
+        .frame(width:.infinity, height: UIScreen.main.bounds.height * 0.01)
+        .foregroundColor(Color.blue)
+        .padding()
+        .background(Color.white)
+        .cornerRadius(4)
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color.blue, lineWidth: 1)
+        )
     }
 }

@@ -12,13 +12,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>393</string>
+					<string>98</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>392</string>
+					<string>97</string>
 					<key>Timestamp</key>
-					<string>777970618.548521</string>
+					<string>778285714.661877</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -34,16 +34,16 @@
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>//    func loadRides() {
+				<string>    func parseUser(jsonData: Any, raw: Data) {
 </string>
 				<key>leading</key>
-				<string>//    }
-//    
+				<string>    }
+    
 </string>
 				<key>trailing</key>
-				<string>//        self.errMsg = nil
-//        let url = "https://oauth.wildapricot.org/auth/token"
-//        apiCall(path: url, withAuthToken: false, usrMsg: "Loading Rides", completion: parseAccessToken,
+				<string>        var email: String? = nil
+        var nameLast: String? = nil
+        var nameFirst: String? = nil
 </string>
 			</dict>
 			<key>type</key>
@@ -57,13 +57,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>419</string>
+					<string>57</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>418</string>
+					<string>56</string>
 					<key>Timestamp</key>
-					<string>777970618.548502</string>
+					<string>778302651.2909</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -72,23 +72,203 @@
 					<key>payload</key>
 					<dict>
 						<key>relative-path</key>
-						<string>Western-Wheelers-main/Western-Wheelers/Models/WAApi.swift</string>
+						<string>Western-Wheelers-main/Western-Wheelers/Models/RidesModel.swift</string>
 					</dict>
 				</dict>
 			</dict>
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>//                if apiType == ApiType.LoadRides {
+				<string>    func loadRides() {
 </string>
 				<key>leading</key>
-				<string>//                var url = ""
-//                            
+				<string>    }
+    
 </string>
 				<key>trailing</key>
-				<string>//                    //Feb 8 2021, they say V2 solves it but it gives 403 permission err. account does not have perm 'event_view'
-//                    //Feb 12 2021 - making the user account admin gives the account 'events_view' perms which is now required for V2
-//                    //Feb 17 2021 - WA said filter applies to series start date, not event start date. So set filter to 01Jan of current year and tell
+				<string>        ///17Aug2025 Paged fetches https://gethelp.wildapricot.com/en/articles/2911-preparing-your-api-integrations-for-pagination?utm_medium=email&amp;_hsenc=p2ANqtz--7SEzc6CVLWOhl7w7RCjZCESvHxnKMr0fz1Ryn-9YZwr1kYmu7oc4MSJC73joxo9Efk-NvjQMOBE16vHDm2Q0SF45TJA&amp;_hsmi=367805664&amp;utm_content=367805664&amp;utm_source=hs_email
+        //cannot know whether rides or weather will load first
+        //Aug 2025 Weather changed API, too much time to fix
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>166</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>165</string>
+					<key>Timestamp</key>
+					<string>778413804.082464</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>Western-Wheelers-main/Western-Wheelers/Models/RidesModel.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>    func parseRides(jsonData: Any, raw: Data) {
+</string>
+				<key>leading</key>
+				<string>    }
+            
+</string>
+				<key>trailing</key>
+				<string>        var rideList = [Ride]()
+        var eventCount = 0
+        let loadedCount = RidesModel.instance.apiPageFetchSkip
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>95</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>94</string>
+					<key>Timestamp</key>
+					<string>778413804.082446</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>Western-Wheelers-main/Western-Wheelers/Models/RidesModel.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>    func setAppsRideList(_ ctx:String, rideList:[Ride], fromLocal:Bool) {
+</string>
+				<key>leading</key>
+				<string>    }
+    
+</string>
+				<key>trailing</key>
+				<string>        var activeRides:[Ride] = []
+        for ride in rideList {
+            if ride.activeStatus() != Ride.ActiveStatus.Past {//} &amp;&amp; ride.activeStatus() != Ride.ActiveStatus.RecentlyClosed {
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>14</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>13</string>
+					<key>Timestamp</key>
+					<string>778286335.429917</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>Western-Wheelers-main/Western-Wheelers/AppDelegate.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>class AppsPublishedState : ObservableObject {
+</string>
+				<key>leading</key>
+				<string>import FBSDKCoreKit
+
+</string>
+				<key>trailing</key>
+				<string>    public static let instance = AppsPublishedState()
+    @Published var userMessage:String? //Top of screens
+    @Published var infoMessage:String? //limited to the info popup
+</string>
+			</dict>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>19</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>18</string>
+					<key>Timestamp</key>
+					<string>778286851.171769</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>Western-Wheelers-main/Western-Wheelers/Views/ContentView.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>    var ContentsView: some View {
+</string>
+				<key>leading</key>
+				<string>    }
+
+</string>
+				<key>trailing</key>
+				<string>        TabView {
+            RideLevelsView(searchActive: searchActive).tabItem { VStack {
+                Text("Rides")
 </string>
 			</dict>
 			<key>type</key>

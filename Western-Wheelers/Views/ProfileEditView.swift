@@ -304,14 +304,12 @@ struct ProfileEditView: View {
                             }
                         }
                     }
-                    Text("Narrative for your profile. For example, when not riding, what are your other interests?")
-                        //.foregroundColor(.blue)
+                    Text("The interesting narrative for your profile 😊 \nFor example, when not riding with Western Wheelers, what are your other interests?")
                         .font(.footnote)
                         .padding()
                         //wrap text if required
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                    
 
                 if keyboardHeightHelper.keyboardHeight != 0 {
                     Text("")
