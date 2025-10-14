@@ -83,12 +83,33 @@ class RidesModel: ObservableObject {
         appPublishedState.setUserMessage("Authenticating...", userMsg: !self.loadedRidesFromLocal)
         self.ridesLoadStartTime = Date()
         
-        api.apiGetPerms("LoadRides") {
+        api.apiGetPerms("apiGetPerms") {
             self.appPublishedState.setUserMessage(self.loadedRidesFromLocal ? "Updating Ride List" : "Loading Rides", userMsg: !self.loadedRidesFromLocal)
             let url = self.getLoadRidesURL()
             api.apiCall("LoadRides", url: url, completion: {jsonData, rawData in
                 self.parseRides(jsonData: jsonData, raw: rawData)
             })
+        }
+    }
+    
+    func debug11(_ ctx:String, _ rides:[Ride], _ search:String, _ cnt:Int?) {
+        print("===== Debug", ctx)
+        var c = 0
+        for r in rides {
+
+            if let title = r.titleFull {
+                if title.range(of: search, options: .caseInsensitive) != nil {
+                    print("🟢 ", r.titleFull, "eventid", r.eventId, "datetime", r.dateTime,  "session", r.sessionId)
+                }
+            }
+
+            //print("eventid", r.eventId, "datetime", r.dateTime, r.titleFull, "session", r.sessionId)
+            c += 1
+            if let cnt = cnt {
+                if c > cnt {
+                    //break
+                }
+            }
         }
     }
     
@@ -224,6 +245,11 @@ class RidesModel: ObservableObject {
                             ride.eventId = "\(value)"
                         }
                     }
+//                    if let title = ride.titleFull {
+//                        if title.range(of: "2nd Sunday", options: .caseInsensitive) != nil {
+//                            print("===", ride.titleFull)
+//                        }
+//                    }
                     if sessions.count > 0 {
                         var sessionNum = 0
                         for session in sessions {
@@ -232,6 +258,11 @@ class RidesModel: ObservableObject {
                             session.sessionId = sessionNum
                             rideList.append(session)
                             sessionNum += 1
+//                            if let title = ride.titleFull {
+//                                if title.range(of: "2nd SUNDAY J", options: .caseInsensitive) != nil {
+//                                    print(session.titleFull, "🟢 eventid", session.eventId, "datetime", session.dateTime,  "session", session.sessionId)
+//                                }
+//                            }
                         }
                     }
                     else {
@@ -251,7 +282,10 @@ class RidesModel: ObservableObject {
             WAApi.instance.apiCall("LoadRides(nextpage)", url: url, completion: parseRides)
         }
         else {
+            RidesModel.instance.pagedRidesList.append(contentsOf: rideList)
+            //debug1("lastpaged call", rideList, "2nd SUNDAY J", 700)
             setAppsRideList("from network via API", rideList: RidesModel.instance.pagedRidesList, fromLocal: false)
+            //debug1("all rides", RidesModel.instance.pagedRidesList, "mooch", 700)
         }
     }
         
@@ -348,8 +382,10 @@ class RidesModel: ObservableObject {
             let encoder = JSONEncoder()
             encoder.outputFormatting = .prettyPrinted
             let data = try encoder.encode(rides)
+            
             UserDefaults.standard.set(data, forKey: "rides")
             Util.app().log(self, "Saved to local \(rides.count) rides, size:\(data.count)")
+            //debug1("saveToLocal", rides, 8)
         } catch {
             Util.app().reportError(class_type: type(of: self), context: "Save rides to local", error: error.localizedDescription)
         }
